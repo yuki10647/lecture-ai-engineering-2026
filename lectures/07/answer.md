@@ -96,11 +96,48 @@ Outputs:
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- どこまで進んだか：基礎
+- やったこと：基礎の記録
+- 基礎の記録：
+```
+動作
+1.時刻：2026-12-07T05:30:11
+2.使ったモデル ：us.amazon.nova-lite-v1:0
+3.トークン数："inputTokens": 2, "outputTokens": 23, "totalTokens": 25
+4.実行時間：Billed Duration: 2990 ms (Duration: 2624.44 ms)
+
+公開範囲
+1.画面のURLを使える条件：CloudFrontのURLを知っている
+2.APIを使える条件：アプリにログインをし、Cognitoの認証を得ている
+3.サインアップをできる条件：allowed_emailsに登録されたアドレス
+4.ログインしないとできないこと：チャットの送信・回答取得
+
+構成
+1.画面の配信(CloudFront)
+例：aws_cloudfront_origin_access_control.website, aws_cloudfront_distribution.website
+2.画面ファイルの保存(S3)
+例：aws_s3_bucket.website, aws_s3_bucket_cors_configuration.website, aws_s3_object, aws_s3_bucket_policy.website
+3.利用者の認証(Cognito)
+例：aws_cognito_user_pool.chatbot, aws_cognito_user_pool_client.chatbot, aws_cognito_user
+4.APIの入り口(API Gateway)
+例：aws_api_gateway_rest_api.chatbot, aws_api_gateway_resource.chat, aws_api_gateway_gateway_response, aws_api_gateway_authorizer.cognitoなど
+5.アプリの処理(Lambda)
+例：aws_lambda_function.chat, aws_lambda_permission.api_gateway
+6.回答の生成(Bedrock)
+例：aws_iam_role_policy.chat_lambda_bedrock
+7.ログ(CloudWatchLogs)
+例：aws_cloudwatch_log_group.chat_lambda
+
+月額試算
+質問数：500人×30回×20日＝300,000回
+一回当たりの入出力トークン：入力 - 10000 tokens, 出力 - 2000 tokens
+Amazon Nova Lite： InputToken/1M=0.03, OutputToken/1M=0.12
+計算：300,000 * (10000 * $0.03/Million + 2000 * $0.12/Million) = $90 + $72 = $162
+結果：$162/month
+```
+
+- AI ツールを使った箇所と、自分で確かめた範囲：公開範囲と構成はAIを用いた。
+- 気づき・疑問：コーディングをAIに任せるのが主流になってくるとトークン数がとんでもないことになると感じる。
 
 ### 実装 の記録
 
